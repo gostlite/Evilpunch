@@ -1,0 +1,291 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}EvilPunch{% endblock %}</title>
+  <link rel="icon" href="{% static 'images/favicon.ico' %}">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #11162a;
+      --border: #1c274b;
+      --text: #e9ecf5;
+      --muted: #a3acc7;
+      --heading: #f6f7fb;
+      --accent: #4361ee;
+      --accent-2: #3a0ca3;
+      --link: #9bb7ff;
+      --link-hover: #c3d3ff;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.6;
+      font-size: 16.5px;
+    }
+
+    a {
+      text-decoration: none;
+      color: var(--link);
+    }
+    a:hover { color: var(--link-hover); }
+
+    .navbar { background: linear-gradient(90deg, #11162a, #0e1530); }
+    .navbar-dark .navbar-brand, .navbar-dark .nav-link { color: rgba(255,255,255,.9); }
+    .navbar-dark .nav-link:hover { color: #fff; }
+    
+    /* Navigation icons styling */
+    .navbar-nav .nav-link i {
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+    .navbar-nav .nav-link:hover i {
+      transform: scale(1.1);
+      color: var(--accent);
+    }
+    .navbar-brand i {
+      transition: transform 0.3s ease;
+    }
+    .navbar-brand:hover i {
+      transform: rotate(15deg);
+    }
+
+    .card-dark {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+    }
+
+    .form-control, .form-select {
+      background-color: #0e1430;
+      color: var(--text);
+      border-color: #293056;
+    }
+    .form-control::placeholder { color: #8c95b3; }
+    .form-label, h1, h2, h3, h4, h5, h6 { color: var(--heading); }
+    .form-control:focus {
+      background-color: #0e1430;
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 .25rem rgba(67,97,238,.25);
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border: none;
+      box-shadow: 0 6px 16px rgba(67,97,238,.25);
+    }
+    .btn-primary:hover { filter: brightness(1.05); }
+
+    .btn-outline-light { border-color: var(--accent-2); color: var(--text); }
+    .btn-outline-light:hover { background-color: var(--accent-2); color: #fff; }
+
+    .text-secondary, .text-muted { color: var(--muted) !important; }
+    .alert { border: 1px solid rgba(255,255,255,.08); }
+
+    /* Tables - improve readability in dark mode */
+    .table-dark {
+      --bs-table-bg: #0f1428;
+      --bs-table-color: var(--text);
+      --bs-table-striped-bg: #121835;
+      --bs-table-striped-color: var(--text);
+      --bs-table-hover-bg: #182044;
+      --bs-table-hover-color: var(--text);
+      border-color: var(--border);
+    }
+    .table-dark th { color: var(--heading); }
+
+    /* Badges */
+    .badge { border-radius: 6px; }
+
+    /* Checkbox / Radios */
+    .form-check-input { background-color: #0e1430; border-color: #293056; }
+    .form-check-input:checked { background-color: var(--accent); border-color: var(--accent); }
+
+    /* Tabs - dark theme styling */
+    .nav-tabs {
+      border-bottom-color: var(--border);
+    }
+    .nav-tabs .nav-link {
+      color: var(--muted);
+      background-color: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px 8px 0 0;
+      margin-right: 4px;
+      transition: all 0.2s ease;
+    }
+    .nav-tabs .nav-link:hover {
+      color: var(--text);
+      background-color: rgba(67, 97, 238, 0.1);
+      border-color: transparent;
+    }
+    .nav-tabs .nav-link.active {
+      color: var(--text);
+      background-color: var(--surface);
+      border-color: var(--border);
+      border-bottom-color: var(--surface);
+      font-weight: 500;
+    }
+    .nav-tabs .nav-link.active:hover {
+      color: var(--text);
+      background-color: var(--surface);
+    }
+
+    /* Footer styling */
+    .footer {
+      background-color: var(--surface);
+      border-top: 1px solid var(--border);
+      margin-top: auto;
+    }
+    .footer a {
+      color: var(--link);
+      transition: color 0.2s ease;
+    }
+    .footer a:hover {
+      color: var(--link-hover);
+    }
+    
+    /* Animated heart in footer */
+    .footer .heart {
+      display: inline-block;
+      animation: heartbeat 2s ease-in-out infinite;
+    }
+    
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    /* Override Bootstrap card variables for dark theme */
+    :root {
+      --bs-card-bg: var(--surface);
+      --bs-card-border-color: var(--border);
+      --bs-card-border-radius: 12px;
+    }
+    
+    /* Ensure all cards use dark theme */
+    .card {
+      background-color: var(--surface) !important;
+      border-color: var(--border) !important;
+      color: var(--text) !important;
+    }
+    
+    .card-header {
+      background-color: rgba(67, 97, 238, 0.1) !important;
+      border-bottom-color: var(--border) !important;
+      color: var(--heading) !important;
+    }
+    
+    .card-body {
+      background-color: var(--surface) !important;
+      color: var(--text) !important;
+    }
+    
+    /* Override any remaining Bootstrap background variables */
+    :root {
+      --bs-body-bg: var(--bg);
+      --bs-body-color: var(--text);
+      --bs-border-color: var(--border);
+      --bs-link-color: var(--link);
+      --bs-link-hover-color: var(--link-hover);
+    }
+    
+    /* Ensure modals also use dark theme */
+    .modal-content {
+      background-color: var(--surface) !important;
+      border-color: var(--border) !important;
+      color: var(--text) !important;
+    }
+    
+    .modal-header {
+      background-color: rgba(67, 97, 238, 0.1) !important;
+      border-bottom-color: var(--border) !important;
+      color: var(--heading) !important;
+    }
+    
+    .modal-footer {
+      background-color: rgba(67, 97, 238, 0.05) !important;
+      border-top-color: var(--border) !important;
+    }
+  </style>
+</head>
+<body>
+
+
+  <nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+      <a class="navbar-brand fw-semibold" href="{% url 'dashboard' %}">
+        <img src="https://fluxxset.com/uploads/default/original/1X/35446b4400ccd459059f559c430c6c56e16157b9.png" alt="EvilPunch Logo" class="img-fluid" style="max-width: 50px;">
+        EvilPunch <span class="text-muted text-sm" style="font-size: 12px;">v1.2</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="nav">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}"><i class="fas fa-home me-2"></i>Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'proxy_domains' %}"><i class="fas fa-globe me-2"></i>Domains</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'proxy_list' %}"><i class="fas fa-network-wired me-2"></i>Proxies</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'redirector_list' %}"><i class="fas fa-arrow-right me-2"></i>Redirectors</a></li>
+
+          <li class="nav-item"><a class="nav-link" href="{% url 'phishlet_list' %}"><i class="fas fa-fish me-2"></i>Phishlets</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'sessions' %}"><i class="fas fa-users me-2"></i>Sessions</a></li>
+
+          <li class="nav-item"><a class="nav-link" href="{% url 'servers' %}"><i class="fas fa-server me-2"></i>Servers</a></li>
+          <!-- <li class="nav-item"><a class="nav-link" href="{% url 'error_logs' %}"><i class="fas fa-exclamation-triangle me-2"></i>Error Logs</a></li> -->
+          <li class="nav-item"><a class="nav-link" href="{% url 'notification_settings' %}"><i class="fas fa-bell me-2"></i>Noti</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'help' %}"><i class="fas fa-circle-question me-2"></i>Help</a></li>
+        </ul>
+        <ul class="navbar-nav ms-auto">
+          {% if request.user.is_authenticated %}
+          <li class="nav-item"><span class="nav-link disabled"><i class="fas fa-user me-2"></i>{{ request.user.username }}</span></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'logout' %}"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+          {% else %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'login' %}"><i class="fas fa-sign-in-alt me-2"></i>Login</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    {% if messages %}
+      <div class="mb-3">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }} mb-2" role="alert">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer mt-auto py-3">
+    <div class="container text-center">
+      <div class="d-flex flex-column flex-sm-row justify-content-center align-items-center gap-2">
+        <!-- add here evilpunch logo -->
+        <img src="https://fluxxset.com/uploads/default/original/1X/35446b4400ccd459059f559c430c6c56e16157b9.png" alt="EvilPunch Logo" class="img-fluid" style="max-width: 50px;">
+        <span class="text-muted">Made with <span class="heart">❤️</span> by <a href="https://x.com/FluxxSet" class="text-decoration-none">Fluxxset</a></span>
+        <span class="text-muted">·</span>
+        <a href="{% url 'warning' %}" class="text-decoration-none">Legal & Ethical Use</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+</body>
+</html>

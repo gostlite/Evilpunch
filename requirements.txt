@@ -1,0 +1,48 @@
+# Core Django and web framework
+Django==5.2.5
+asgiref==3.9.1
+sqlparse==0.5.3
+
+# HTTP and networking
+aiohttp==3.12.15
+aiohttp-proxy==0.1.2
+aiohappyeyeballs==2.6.1
+aiosignal==1.4.0
+attrs==25.3.0
+Brotli==1.1.0
+frozenlist==1.7.0
+multidict==6.6.3
+yarl==1.20.1
+
+# Security and cryptography
+cryptography==45.0.6
+pyOpenSSL==25.1.0
+cffi==1.17.1
+pycparser==2.22
+
+# DNS and networking utilities
+dnslib==0.9.26
+idna==3.10
+# psycopg2 # add when needed
+
+
+
+# HTTP requests and utilities
+requests==2.32.4
+urllib3==2.5.0
+certifi==2025.8.3
+charset-normalizer==3.4.3
+
+# Development and testing
+pytest==8.4.1
+pluggy==1.6.0
+iniconfig==2.1.0
+packaging==25.0
+Pygments==2.19.2
+propcache==0.3.2
+
+# Production server
+gunicorn>=21.2.0
+
+# Browser automation
+playwright==1.48.0

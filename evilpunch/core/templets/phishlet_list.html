@@ -1,0 +1,575 @@
+{% extends 'base.html' %}
+{% block title %}Phishlets · EvilPunch{% endblock %}
+{% block content %}
+<style>
+  .btn-toggle-cache,
+  .btn-clear-cache {
+    transition: all 0.2s ease-in-out;
+  }
+  
+  .btn-toggle-cache:hover,
+  .btn-clear-cache:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+  
+  .btn-clear-cache:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+  
+  .cache-status-badge {
+    transition: all 0.3s ease-in-out;
+  }
+  
+  .toast {
+    min-width: 250px;
+  }
+  
+  .toast.show {
+    display: block !important;
+  }
+</style>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Phishlets</h1>
+  <a href="{% url 'phishlet_create' %}" class="btn btn-primary btn-sm">New Phishlet</a>
+  </div>
+
+<div class="card card-dark">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-dark table-striped table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Proxy Auth</th>
+            <th>Proxy Server</th>
+            <th>Redirector</th>
+            <th>Active</th>
+            <th>Cache</th>
+            <th>Updated</th>
+            <th class="text-center"  >Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in items %}
+          <tr data-id="{{ p.id }}">
+            <td>{{ p.name }}</td>
+            <td>
+              {% if p.proxy_auth %}
+                {% with proxy_domain=p.data.proxy_domain|default:"" %}
+                  {% if proxy_domain %}
+                    <div class="d-flex align-items-center">
+                      {% if p.get_auth_url == 'Error: landing_host is empty' %}
+                      <span class="text-danger me-2">Error: landing_host is empty</span>
+                      {% else %}
+
+                      <code class="text-info me-2">{{p.get_auth_url}}{{ p.proxy_auth }}</code>
+                      <button class="btn btn-sm btn-outline-info copy-btn" 
+                              data-url="{{p.get_auth_url}}{{ p.proxy_auth }}"
+                              title="Copy URL">
+                        <i class="fa fa-clipboard"></i>
+                      </button>
+                      {% endif %}
+
+                      
+                    </div>
+                  {% else %}
+                    <div class="d-flex align-items-center">
+                      <code class="text-info me-2">{{ p.proxy_auth }}</code>
+                      <button class="btn btn-sm btn-outline-info copy-btn" 
+                              data-url="{{ p.proxy_auth }}"
+                              title="Copy URL">
+                        <i class="fa fa-clipboard"></i>
+                      </button>
+                    </div>
+                  {% endif %}
+                {% endwith %}
+              {% else %}
+                <span class="text-muted">Not set</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if p.proxy %}
+                <div class="d-flex align-items-center">
+                  <i class="fas fa-network-wired me-2 text-primary"></i>
+                  <div>
+                    <strong>{{ p.proxy.name }}</strong>
+                 
+                  </div>
+                </div>
+              {% else %}
+                <span class="text-muted">Not Available</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if p.redirector %}
+                <div class="d-flex align-items-center">
+                  <i class="fas fa-arrow-right me-2 text-success"></i>
+                  <div>
+                    <strong>{{ p.redirector.name }}</strong>
+                    <br>
+                    <small class="text-muted">Landing page</small>
+                  </div>
+                </div>
+              {% else %}
+                <span class="text-muted">Not Available</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if p.is_active %}
+                <span class="badge text-bg-success">Yes</span>
+              {% else %}
+                <span class="badge text-bg-secondary">No</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if p.is_cache_enabled %}
+                <span class="badge text-bg-info cache-status-badge">Enabled</span>
+              {% else %}
+                <span class="badge text-bg-warning cache-status-badge">Disabled</span>
+              {% endif %}
+            </td>
+            <td>{{ p.updated_at|date:'Y-m-d H:i' }}</td>
+            <td class="text-end">
+              <div class="btn-group">
+                <button class="btn btn-sm btn-outline-light btn-toggle">{% if p.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+                <button class="btn btn-sm btn-outline-info btn-toggle-cache" 
+                        data-phishlet-id="{{ p.id }}"
+                        title="{% if p.is_cache_enabled %}Disable{% else %}Enable{% endif %} caching">
+                  {% if p.is_cache_enabled %}Disable Cache{% else %}Enable Cache{% endif %}
+                </button>
+                <button class="btn btn-sm btn-outline-warning btn-clear-cache" 
+                        data-phishlet-id="{{ p.id }}"
+                        title="Clear all cached files for this phishlet">
+                  Clear Cache
+                </button>
+                <a href="{% url 'phishlet_edit' p.pk %}" class="btn btn-sm btn-outline-light">Edit</a>
+              </div>
+              <button class="btn btn-sm btn-outline-danger ms-2 delete-phishlet-btn" 
+              data-phishlet-id="{{ p.id }}"
+              title="Delete phishlet">
+                Delete Phishlet
+              </button>
+              <a href="{% url 'phishlet_download' p.pk %}" class="btn btn-sm btn-secondary ms-2">Download</a>
+              <button class="btn btn-sm btn-outline-warning ms-2 get-local-hosts-btn" 
+                      data-phishlet-id="{{ p.id }}"
+                      title="Get local hosts list">
+                Get Local Hosts
+              </button>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="text-center text-secondary py-4">No phishlets yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Local Hosts Modal -->
+<div class="modal fade" id="localHostsModal" tabindex="-1" aria-labelledby="localHostsModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog">
+    <div class="modal-content bg-dark text-light">
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title" id="localHostsModalLabel">Local Hosts List</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted mb-3">Add these entries to your local hosts file:</p>
+        <div class="bg-secondary p-3 rounded">
+          <pre id="localHostsList" class="text-light mb-0" style="white-space: pre-wrap; word-break: break-all;"></pre>
+        </div>
+        <div class="mt-3">
+          <button type="button" class="btn btn-sm btn-outline-info" id="testModalBtn" style="display: none;">Test Modal</button>
+        </div>
+      </div>
+      <div class="modal-footer border-secondary">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary" id="copyHostsList">Copy All</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade" id="localHostsModalBackdrop" style="display: none;"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const getCookie = (name) => {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+    return '';
+  };
+  const csrfToken = getCookie('csrftoken');
+
+  // Toast notification function
+  function showToast(type, message) {
+    // Create toast container if it doesn't exist
+    let toastContainer = document.getElementById('toast-container');
+    if (!toastContainer) {
+      toastContainer = document.createElement('div');
+      toastContainer.id = 'toast-container';
+      toastContainer.className = 'position-fixed top-0 end-0 p-3';
+      toastContainer.style.zIndex = '9999';
+      document.body.appendChild(toastContainer);
+    }
+
+    // Create toast element
+    const toast = document.createElement('div');
+    toast.className = `toast align-items-center text-white bg-${type === 'success' ? 'success' : 'danger'} border-0`;
+    toast.setAttribute('role', 'alert');
+    toast.setAttribute('aria-live', 'assertive');
+    toast.setAttribute('aria-atomic', 'true');
+
+    toast.innerHTML = `
+      <div class="d-flex">
+        <div class="toast-body">
+          ${message}
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    `;
+
+    // Add to container
+    toastContainer.appendChild(toast);
+
+    // Show toast
+    if (typeof bootstrap !== 'undefined' && bootstrap.Toast) {
+      const bsToast = new bootstrap.Toast(toast);
+      bsToast.show();
+    } else {
+      // Fallback: show manually
+      toast.classList.add('show');
+    }
+
+    // Auto-remove after 3 seconds
+    setTimeout(() => {
+      if (toast.parentNode) {
+        toast.parentNode.removeChild(toast);
+      }
+    }, 3000);
+  }
+
+  // Copy button functionality
+  document.querySelectorAll('.copy-btn').forEach((btn) => {
+    btn.addEventListener('click', async (e) => {
+      const url = e.target.closest('.copy-btn').dataset.url;
+      try {
+        await navigator.clipboard.writeText(url);
+        
+        // Visual feedback
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fa fa-check"></i>';
+        btn.classList.remove('btn-outline-info');
+        btn.classList.add('btn-success');
+        
+        setTimeout(() => {
+          btn.innerHTML = originalText;
+          btn.classList.remove('btn-success');
+          btn.classList.add('btn-outline-info');
+        }, 1500);
+      } catch (err) {
+        console.error('Failed to copy: ', err);
+        // Fallback for older browsers
+        const textArea = document.createElement('textarea');
+        textArea.value = url;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        
+        // Visual feedback
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fa fa-check"></i>';
+        btn.classList.remove('btn-outline-info');
+        btn.classList.add('btn-success');
+        
+        setTimeout(() => {
+          btn.innerHTML = originalText;
+          btn.classList.remove('btn-success');
+          btn.classList.add('btn-outline-info');
+        }, 1500);
+      }
+    });
+  });
+
+  // Local Hosts button functionality
+  document.querySelectorAll('.get-local-hosts-btn').forEach((btn) => {
+    btn.addEventListener('click', async (e) => {
+      const phishletId = btn.dataset.phishletId;
+      console.log('Getting local hosts for phishlet:', phishletId);
+      
+      try {
+        const url = `/phishlets/${phishletId}/local-hosts/`;
+        console.log('Fetching from URL:', url);
+        
+        const res = await fetch(url, {
+          method: 'GET',
+          headers: { 'X-CSRFToken': csrfToken },
+        });
+        
+        if (!res.ok) {
+          throw new Error(`HTTP error! status: ${res.status}`);
+        }
+        
+        const data = await res.json();
+        console.log('Response data:', data);
+
+        if (data.ok) {
+          const hostsList = data.hosts_list;
+          document.getElementById('localHostsList').textContent = hostsList;
+          
+          // Show modal using Bootstrap 5
+          const modalElement = document.getElementById('localHostsModal');
+          console.log('Modal element:', modalElement);
+          
+          if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+            const modal = new bootstrap.Modal(modalElement);
+            modal.show();
+          } else {
+            console.error('Bootstrap Modal not available');
+            // Fallback: show modal manually
+            modalElement.classList.add('show');
+            modalElement.style.display = 'block';
+            modalElement.setAttribute('aria-hidden', 'false');
+          }
+        } else {
+          alert('Failed to get local hosts list: ' + (data.error || 'Unknown error'));
+          console.error('Failed to get local hosts list:', data.error);
+        }
+      } catch (err) {
+        console.error('Failed to get local hosts list:', err);
+        alert('Failed to get local hosts list: ' + err.message);
+      }
+    });
+  });
+
+  // Copy hosts list functionality
+  document.getElementById('copyHostsList').addEventListener('click', async () => {
+    const hostsList = document.getElementById('localHostsList').textContent;
+    
+    try {
+      await navigator.clipboard.writeText(hostsList);
+      
+      // Visual feedback
+      const btn = document.getElementById('copyHostsList');
+      const originalText = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.remove('btn-primary');
+      btn.classList.add('btn-success');
+      
+      setTimeout(() => {
+        btn.textContent = originalText;
+        btn.classList.remove('btn-success');
+        btn.classList.add('btn-primary');
+      }, 1500);
+    } catch (err) {
+      console.error('Failed to copy: ', err);
+      // Fallback for older browsers
+      const textArea = document.createElement('textarea');
+      textArea.value = hostsList;
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+      
+      // Visual feedback
+      const btn = document.getElementById('copyHostsList');
+      const originalText = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.remove('btn-primary');
+      btn.classList.add('btn-success');
+      
+      setTimeout(() => {
+        btn.textContent = originalText;
+        btn.classList.remove('btn-success');
+        btn.classList.add('btn-primary');
+      }, 1500);
+    }
+  });
+
+  // Test modal button functionality
+  document.getElementById('testModalBtn').addEventListener('click', () => {
+    console.log('Test modal button clicked');
+    const modalElement = document.getElementById('localHostsModal');
+    console.log('Modal element:', modalElement);
+    console.log('Bootstrap available:', typeof bootstrap !== 'undefined');
+    console.log('Bootstrap.Modal available:', typeof bootstrap !== 'undefined' && bootstrap.Modal);
+    
+    if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+      const modal = new bootstrap.Modal(modalElement);
+      modal.show();
+    } else {
+      console.error('Bootstrap Modal not available');
+      // Fallback: show modal manually
+      modalElement.classList.add('show');
+      modalElement.style.display = 'block';
+      modalElement.setAttribute('aria-hidden', 'false');
+      document.getElementById('localHostsModalBackdrop').style.display = 'block';
+    }
+  });
+
+  // Cache toggle functionality
+  document.querySelectorAll('.btn-toggle-cache').forEach((btn) => {
+    btn.addEventListener('click', async (e) => {
+      const tr = e.target.closest('tr');
+      const id = tr.dataset.id;
+      
+      try {
+        const res = await fetch(`/phishlets/${id}/toggle-cache/`, {
+          method: 'POST',
+          headers: { 'X-CSRFToken': csrfToken },
+        });
+        const data = await res.json();
+        if (data.ok) {
+          // Update the button text and cache status badge
+          const cacheStatusCell = tr.querySelector('td:nth-child(5)'); // Cache column
+          const button = e.target;
+          
+          if (data.is_cache_enabled) {
+            // Cache is now enabled
+            cacheStatusCell.innerHTML = '<span class="badge text-bg-info cache-status-badge">Enabled</span>';
+            button.textContent = 'Disable Cache';
+            button.title = 'Disable caching';
+            button.classList.remove('btn-outline-warning');
+            button.classList.add('btn-outline-info');
+          } else {
+            // Cache is now disabled
+            cacheStatusCell.innerHTML = '<span class="badge text-bg-warning cache-status-badge">Disabled</span>';
+            button.textContent = 'Enable Cache';
+            button.title = 'Enable caching';
+            button.classList.remove('btn-outline-info');
+            button.classList.add('btn-outline-warning');
+          }
+          
+          // Show success message
+          const message = data.is_cache_enabled ? 'Caching enabled' : 'Caching disabled';
+          showToast('success', message);
+        } else {
+          showToast('error', 'Failed to toggle cache setting');
+        }
+      } catch (err) {
+        console.error('Failed to toggle cache:', err);
+        showToast('error', 'Failed to toggle cache setting');
+      }
+    });
+  });
+
+  // Clear cache functionality
+  document.querySelectorAll('.btn-clear-cache').forEach((btn) => {
+    btn.addEventListener('click', async (e) => {
+      const tr = e.target.closest('tr');
+      const id = tr.dataset.id;
+      const button = e.target;
+      
+      // Show confirmation dialog
+      if (!confirm('Are you sure you want to clear all cached files for this phishlet? This action cannot be undone.')) {
+        return;
+      }
+      
+      // Disable button and show loading state
+      button.disabled = true;
+      const originalText = button.textContent;
+      button.textContent = 'Clearing...';
+      button.classList.remove('btn-outline-warning');
+      button.classList.add('btn-secondary');
+      
+      try {
+        const res = await fetch(`/phishlets/${id}/clear-cache/`, {
+          method: 'POST',
+          headers: { 'X-CSRFToken': csrfToken },
+        });
+        const data = await res.json();
+        
+        if (data.ok) {
+          // Show success message
+          showToast('success', data.message);
+          
+          // Update button to show completion
+          button.textContent = 'Cleared!';
+          button.classList.remove('btn-secondary');
+          button.classList.add('btn-success');
+          
+          // Reset button after 2 seconds
+          setTimeout(() => {
+            button.textContent = originalText;
+            button.classList.remove('btn-success');
+            button.classList.add('btn-outline-warning');
+            button.disabled = false;
+          }, 2000);
+        } else {
+          throw new Error(data.error || 'Failed to clear cache');
+        }
+      } catch (err) {
+        console.error('Failed to clear cache:', err);
+        showToast('error', `Failed to clear cache: ${err.message}`);
+        
+        // Reset button on error
+        button.textContent = originalText;
+        button.classList.remove('btn-secondary');
+        button.classList.add('btn-outline-warning');
+        button.disabled = false;
+      }
+    });
+  });
+
+  // Active toggle functionality
+  document.querySelectorAll('.btn-toggle').forEach((btn) => {
+    btn.addEventListener('click', async (e) => {
+      const tr = e.target.closest('tr');
+      const id = tr.dataset.id;
+      const res = await fetch(`/phishlets/${id}/toggle/`, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': csrfToken },
+      });
+      const data = await res.json();
+      if (data.ok) {
+        window.location.reload();
+      }
+    });
+  });
+
+  // Delete phishlet
+
+  document.querySelectorAll('.delete-phishlet-btn').forEach((btn) => {
+  btn.addEventListener('click', (e) => {
+    Swal.fire({
+      title: "Are you sure?",
+      text: "Do you want to delete this phishlets!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Yes, delete it!"
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        const tr = e.target.closest('tr');
+        const id = tr.dataset.id;
+
+        const res = await fetch(`/phishlets/${id}/delete/`, {
+          method: 'POST',
+          headers: { 'X-CSRFToken': csrfToken },
+        });
+
+        const data = await res.json();
+        if (data.ok) {
+          Swal.fire("Deleted!", "Phishlet has been deleted.", "success")
+            .then(() => window.location.reload());
+        }
+      }
+    });
+  });
+});
+
+});
+
+</script>
+{% endblock %}
+
+

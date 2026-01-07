@@ -1,0 +1,7 @@
+asgiref==3.11.0
+Django==6.0
+greenlet==3.3.0
+setuptools==80.9.0
+sqlparse==0.5.5
+tzdata==2025.3
+wheel==0.45.1
